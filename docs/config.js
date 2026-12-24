@@ -1,6 +1,7 @@
-// 内部评审时请保持 privateReview 开启，反馈只发往当前私有展示库。
+// Feedback goes to the original public benchmark. The gallery is hosted separately.
 window.SITE = {
-  privateReview: true,
+  privateReview: false,
   reviewRepo: "ciwei6107563/vision-exam-gallery",
+  feedbackRepo: "vision-last-exam/vision-last-exam",
   wechatReady: false
 };

@@ -17,6 +17,8 @@ def check(root, offline):
         assert (site/'vle-icon.png').stat().st_size, 'Vision project logo'
     for p in ['index.html','style.css','benchmark.css','drawings.js','reels.js','motion.css','app.js','wechat.png','config.js','results.js','vendor/markdown.js','vendor/purify.js','vendor/motion.js','vendor/icons.js','vendor/google-sans-flex-latin.woff2']:
         assert (site/p).stat().st_size,p
+    titles=parse(site/'task-text.js')
+    assert all(titles.get(t['id']) for t in data['items']), 'Missing display titles'
     for t in data['items']:
         id=t['id']
         assert id not in ids and re.fullmatch(r'[a-z0-9-]+',id),id

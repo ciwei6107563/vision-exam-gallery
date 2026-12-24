@@ -1,7 +1,7 @@
 'use strict';
 // Three independent, disjoint queues. Keep only the visible cards and a
 // small buffer in the document, including for the waveform previews.
-window.createTaskReels = function createTaskReels({items,shuffled,tile}){
+window.createTaskReels = function createTaskReels({items,shuffled,tile,L}){
   const root=document.getElementById('reels');
   const toggle=document.getElementById('motion-control');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,7 +9,6 @@ window.createTaskReels = function createTaskReels({items,shuffled,tile}){
     const lane=document.createElement('div'),track=document.createElement('div');
     lane.className='reel';
     lane.setAttribute('role','group');
-    lane.setAttribute('aria-label','第 '+(i+1)+' 行，使用左右方向键浏览题目');
     track.className='reel-track';
     lane.append(track);
     root.append(lane);
@@ -89,7 +88,7 @@ window.createTaskReels = function createTaskReels({items,shuffled,tile}){
   }
   function setPause(value){
     paused=value;
-    const label=paused?'继续滚动':'暂停滚动';
+    const label=paused?L('Resume scrolling','继续滚动'):L('Pause scrolling','暂停滚动');
     toggle.title=label;
     toggle.setAttribute('aria-label',label);
     toggle.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${paused?'M7 4L20 12L7 20Z':'M5 4H10V20H5ZM14 4H19V20H14Z'}"/></svg>`;
@@ -172,6 +171,14 @@ window.createTaskReels = function createTaskReels({items,shuffled,tile}){
     if(!reduce.matches)root.animate([{opacity:.45},{opacity:1}],{duration:270});
     if(root.getBoundingClientRect().top<0)root.scrollIntoView({block:'start',behavior:'instant'});
   };
+  function localize(){
+    rows.forEach((r,i)=>{
+      r.lane.setAttribute('aria-label',L('Row '+(i+1)+'. Browse with left and right arrows.','第 '+(i+1)+' 行，使用左右方向键浏览题目'));
+      if(r.queue.length)fill(r);
+    });
+    setPause(paused);
+  }
+  localize();
   if(root.getClientRects().length)mix();
-  setPause(paused);
+  return localize;
 };

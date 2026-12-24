@@ -19,7 +19,7 @@ window.examDrawing = function examDrawing(type, small=false) {
     const [u,v]=p(x,y,z);
     ink+=`<ellipse cx="${u}" cy="${v}" rx="${1.414*r}" ry="${.693*r}"/>`;
   }
-  function focus(x,y,z,s){mark=p(x,y,z);caption=s}
+  function focus(x,y,z,s){mark=p(x,y,z);caption=document.documentElement.lang==='zh-CN'?({'Key press':'按键','Key attack':'落键','Cue ball':'母球','String bed':'拍面'})[s]:s}
   function keyboard(){
     const W=513,D=210;
     for(const [x,y] of [[25,D-29],[450,D-29],[450,12]])side(x,y,-7,33,17,7,1);

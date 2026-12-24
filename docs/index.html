@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="pill" data-ground="sky" data-motion>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="pill" data-ground="sky" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Last Exam 任务题库，可核对模型输入、原题、答案依据与评测记录。">
-<title>Last Exam · 任务题库</title>
+<meta name="description" content="Review the original model inputs, questions, reference answers and scoring evidence for Last Exam.">
+<title>Last Exam · Task library</title>
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="benchmark.css">
 <script src="config.js"></script>
 <script src="cases.js"></script>
+<script src="task-text.js"></script>
 <script src="covers.js"></script>
 <script src="results.js"></script>
 <script src="vendor/icons.js"></script>
@@ -27,40 +27,39 @@
 <body data-view="benchmark">
 <div class="sheet">
 <header class="mast">
-  <a class="skip" href="#tasks">跳到任务</a>
+  <a class="skip" href="#tasks" data-en="Skip to tasks" data-zh="跳到任务">Skip to tasks</a>
   <div class="wrap headrow">
     <a href="#benchmark" id="brand" lang="en"></a>
-    <nav id="menu" aria-label="主导航" lang="en">
-      <a href="#benchmark" title="基准介绍">Benchmark</a>
-      <a href="#tasks" title="任务题库">Tasks</a>
-      <a href="#contribute" title="参与出题">Contribute</a>
+    <nav id="menu" aria-label="Main navigation">
+      <a href="#benchmark" data-en="Benchmark" data-zh="项目首页">Benchmark</a>
+      <a href="#tasks" data-en="Tasks" data-zh="任务题库">Tasks</a>
+      <a href="#contribute" data-en="Contribute" data-zh="参与出题">Contribute</a>
       <span aria-hidden="true"></span>
     </nav>
-    <button class="icon" data-action="theme" aria-label="切换深浅模式"></button>
-    <a id="repo" target="_blank" rel="noopener noreferrer"><span>View on </span>GitHub</a>
+    <button class="icon" data-action="theme" aria-label="Change theme"></button>
+    <a id="repo" target="_blank" rel="noopener noreferrer"><span data-en="View on" data-zh="查看">View on</span>GitHub</a>
+    <label class="language"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/></svg><select id="language" aria-label="Language / 语言"><option lang="en" value="en">English</option><option lang="zh-CN" value="zh">中文</option></select><span data-glyph="chevron-down"></span></label>
   </div>
 </header>
 <main class="wrap">
-  <div id="benchmark" lang="en">
+  <div id="benchmark">
     <section class="hero">
       <div class="haze" aria-hidden="true"><span></span></div>
       <h1></h1>
       <p id="subtitle"></p>
       <div class="actions">
-        <a class="btn btn--primary" href="#tasks">Browse all tasks</a>
+        <a class="btn btn--primary" href="#tasks" data-en="Browse all tasks" data-zh="浏览全部任务">Browse all tasks</a>
         <a class="btn" id="upstream" target="_blank" rel="noopener noreferrer" data-glyph="github">GitHub</a>
       </div>
     </section>
     <section id="showcase" aria-labelledby="showcase-title">
       <header class="showhead">
-        <h2 id="showcase-title">Tasks</h2>
+        <h2 id="showcase-title" data-en="Tasks" data-zh="任务">Tasks</h2>
         <p id="summary"></p>
-        <button type="button" class="icon" id="motion-control" lang="zh-CN"></button>
+        <button class="btn btn--primary" id="remix" data-glyph="shuffle"><span data-en="Shuffle all" data-zh="重新随机">Shuffle all</span></button>
+        <button type="button" class="icon" id="motion-control"></button>
       </header>
-      <div id="reels" lang="zh-CN"></div>
-      <div class="redraw-home" lang="zh-CN">
-        <button class="btn btn--primary" id="remix" data-glyph="shuffle" title="同时打乱三排题目的顺序">重新随机</button>
-      </div>
+      <div id="reels"></div>
     </section>
     <section class="demonstration" aria-label="Featured tasks">
       <div id="rail"></div>
@@ -69,30 +68,30 @@
   </div>
   <section class="view" id="contribute" hidden></section>
   <section id="tasks" hidden>
-    <header class="library"><h1>Tasks</h1><p class="lead" id="taskintro"></p></header>
+    <header class="library"><h1 data-en="Tasks" data-zh="任务题库">Tasks</h1><p class="lead" id="taskintro"></p></header>
     <div class="bank">
-      <aside class="library" id="categories" aria-label="按领域筛选"></aside>
+      <aside class="library" id="categories" aria-label="Filter by domain"></aside>
       <div class="selection">
         <div class="library overview" id="overview"></div>
         <div class="library bar">
           <div id="filters"></div>
-          <label class="search"><span data-glyph="search"></span><input type="search" placeholder="搜索题目或任务 ID" id="q" aria-label="搜索题目或任务 ID" autocomplete="off"><kbd>/</kbd></label>
+          <label class="search"><span data-glyph="search"></span><input type="search" placeholder="Search by title or ID" id="q" aria-label="Search by title or ID" autocomplete="off"><kbd>/</kbd></label>
         </div>
         <div id="active"></div>
         <div id="grid" class="grid"></div>
-        <div id="redraw"><button class="btn btn--primary" data-action="shuffle" data-glyph="shuffle">重新抽取</button></div>
+        <div id="redraw"><button class="btn btn--primary" data-action="shuffle" data-glyph="shuffle"><span data-en="Draw again" data-zh="重新抽取">Draw again</span></button></div>
         <div id="live" role="status" class="sr"></div>
       </div>
     </div>
   </section>
 </main>
 <footer class="colophon"><div class="wrap">
-  <div><a href="#benchmark" id="footbrand"></a><p>Layout inspired by <a href="https://ple-bench.com/" target="_blank" rel="noopener noreferrer">PLE</a></p></div>
+  <div><a href="#benchmark" id="footbrand"></a><p><span data-en="Layout inspired by" data-zh="页面设计参考">Layout inspired by</span> <a href="https://ple-bench.com/" target="_blank" rel="noopener noreferrer">PLE</a></p></div>
   <div id="version"></div>
 </div></footer>
 </div>
 <dialog id="detail" aria-labelledby="task-name"></dialog>
 <dialog id="panel" aria-labelledby="panel-title"></dialog>
-<dialog id="preview" aria-label="查看大图"></dialog>
-<noscript>请开启 JavaScript 来浏览题库。</noscript>
+<dialog id="preview" aria-label="View full image"></dialog>
+<noscript>Please enable JavaScript to browse the tasks. 请开启 JavaScript 来浏览题库。</noscript>
 </body></html>
