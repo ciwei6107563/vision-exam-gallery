@@ -21,6 +21,7 @@
 <script src="vendor/purify.js"></script>
 <script defer src="vendor/motion.js"></script>
 <script defer src="drawings.js"></script>
+<script defer src="reels.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body data-view="benchmark">
@@ -31,10 +32,8 @@
     <a href="#benchmark" id="brand" lang="en"></a>
     <nav id="menu" aria-label="主导航" lang="en">
       <a href="#benchmark" title="基准介绍">Benchmark</a>
-      <a href="#leaderboard" title="评测结果">Leaderboard</a>
-      <a href="#guidelines" title="审题指南">Guidelines</a>
-      <a href="#contribute" title="参与出题">Contribute</a>
       <a href="#tasks" title="任务题库">Tasks</a>
+      <a href="#contribute" title="参与出题">Contribute</a>
       <span aria-hidden="true"></span>
     </nav>
     <button class="icon" data-action="theme" aria-label="切换深浅模式"></button>
@@ -47,12 +46,20 @@
       <div class="haze" aria-hidden="true"><span></span></div>
       <h1></h1>
       <p id="subtitle"></p>
-      <p id="summary"></p>
       <div class="actions">
-        <a class="btn btn--primary" href="#leaderboard">See the leaderboard</a>
-        <a class="btn" href="#guidelines" data-glyph="file-text">Guidelines</a>
+        <a class="btn btn--primary" href="#tasks">Browse all tasks</a>
         <a class="btn" id="upstream" target="_blank" rel="noopener noreferrer" data-glyph="github">GitHub</a>
-        <a class="btn" href="#tasks" data-glyph="grid-2x2">Tasks</a>
+      </div>
+    </section>
+    <section id="showcase" aria-labelledby="showcase-title">
+      <header class="showhead">
+        <h2 id="showcase-title">Tasks</h2>
+        <p id="summary"></p>
+        <button type="button" class="icon" id="motion-control" lang="zh-CN"></button>
+      </header>
+      <div id="reels" lang="zh-CN"></div>
+      <div class="redraw-home" lang="zh-CN">
+        <button class="btn btn--primary" id="remix" data-glyph="shuffle" title="同时打乱三排题目的顺序">重新随机</button>
       </div>
     </section>
     <section class="demonstration" aria-label="Featured tasks">
@@ -60,16 +67,13 @@
       <div id="subject"></div>
     </section>
   </div>
-  <section class="view" id="leaderboard" lang="en" hidden></section>
-  <section class="view" id="guidelines" hidden></section>
   <section class="view" id="contribute" hidden></section>
-  <section id="tasks">
+  <section id="tasks" hidden>
     <header class="library"><h1>Tasks</h1><p class="lead" id="taskintro"></p></header>
     <div class="bank">
       <aside class="library" id="categories" aria-label="按领域筛选"></aside>
       <div class="selection">
         <div class="library overview" id="overview"></div>
-        <div class="shelf"><h2>Tasks</h2><a href="#tasks" class="link" data-glyph="grid-2x2">浏览全部任务</a></div>
         <div class="library bar">
           <div id="filters"></div>
           <label class="search"><span data-glyph="search"></span><input type="search" placeholder="搜索题目或任务 ID" id="q" aria-label="搜索题目或任务 ID" autocomplete="off"><kbd>/</kbd></label>

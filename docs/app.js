@@ -82,7 +82,7 @@ function setup(){
   theme(persistent.get('dark',false));
   $('.hero h1').textContent=title;
   $('#subtitle').textContent=ale?'Testing AI agents on real-world sound.':'Testing AI agents on real-world visual reasoning.';
-  $('#summary').textContent=items.length+' tasks across '+domains.length+' domains, '+(ale?'from individual keystrokes to overlapping sounds in motion.':'from split-second cues to complex sequences of motion.');
+  $('#summary').textContent=items.length+' across '+domains.length+' domains';
   $('#taskintro').textContent=items.length+' tasks across '+domains.length+' domains. Review nine at a time, then draw a fresh set from the same selection.';
   $('#version').innerHTML=[['Project',short],['Tasks',items.length],['Domains',domains.length],['Revision',link(repo+'/tree/'+rev,rev.slice(0,7))],['Status',SITE.privateReview?'Private review':'Public']].map(([s,v])=>`<div><small>${s}</small>${v}</div>`).join('');
   $('#rail').innerHTML=scenes.map(([,label],i)=>button('scene',label,'','',`data-index="${i}"`)).join('');
@@ -109,7 +109,8 @@ function setup(){
     `<label class="filter">${icon(g)}<span>${label}</span>${icon('chevron-down')}<select aria-label="${label}" id="${key}"><option value="">${label}</option>${values.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>`).join('');
   $$('#filters select').forEach(el=>el.onchange=()=>{control[el.id]=el.value;render(true)});
   q.oninput=()=>render(true);
-  initPages();render(true);syncHash();
+  initContribution();render(true);syncHash();
+  window.createTaskReels({items,shuffled,tile:reelTile});
 }
 function overview(){
   const d=control.domain, group=items.filter(t=>!d||d===t.domain),first=group[0];
@@ -125,9 +126,9 @@ function overview(){
 }
 function route(){
   const key=location.hash.slice(1);
-  view=['tasks','guidelines','leaderboard','contribute'].includes(key)?key:'benchmark';
+  view=['tasks','contribute'].includes(key)?key:'benchmark';
   document.body.dataset.view=view;
-  for(const el of $$('#benchmark,.view,#tasks'))el.hidden=el.id!==view&&!(view==='benchmark'&&el.id==='tasks');
+  for(const el of $$('#benchmark,.view,#tasks'))el.hidden=el.id!==view;
   $$('#menu a').forEach(a=>{
     if(a.hash==='#'+view){
       a.setAttribute('aria-current','page');
@@ -140,7 +141,7 @@ function route(){
   document.title=title+' · '+$('#menu [aria-current]').textContent;
   window.scrollTo({top:0,behavior:'instant'});
 }
-function initPages(){
+function initContribution(){
   const sample=items.find(t=>t.id===example);
   const specs=ale?[
     ['Starting files','Two eight-second recordings of the same coffee grinder.'],
@@ -166,34 +167,6 @@ function initPages(){
     ${specs.map(([s,v],i)=>`<div>${!i?'<h3>'+(ale?'Comparing coffee grinder loads':'A hidden die in a covered tray')+'</h3>':''}<b>${s}</b><p>${v}</p>${i!==2?'<span><i>'+['a','b','','c'][i]+'</i></span>':''}</div>`).join('')}</article>
     <div>${rules.map(([head,text],i)=>`<section><i>${'abc'[i]}</i><h3>${head}</h3><p>${text}</p></section>`).join('')}</div></div>
     <h2>Task files</h2><div class="inline"><a class="btn" href="example.zip" download="${example}.zip">${icon('download')}下载完整示例</a>${button('contribute','查看构造说明和微信群','files','link')}</div>`;
-  $('#guidelines').innerHTML=`<h1>Review guidelines</h1><p class="lead">Explore the model inputs, check the grading evidence and suggest improvements to the benchmark.</p>
-    <div class="manual"><div><a href="#tasks" class="btn btn--primary">Browse tasks</a></div>
-    <div>${aboutContent()}</div></div>`;
-  const dims=['Overall','微感知','超容量','超解码'];
-  const stats=[['Tasks',items.length+' in '+domains.length+' domains'],['Models',scores.length||'Pending'],['Reasoning',scores[0]?.[1]||'Pending'],['Per-task runs',Object.values(RESULTS).filter(r=>r.length).length||'Pending']];
-  $('#leaderboard').innerHTML=`<div class="ranking-tabs">${button('board','Entire set <small>'+items.length+' tasks</small>','','','aria-pressed="true" data-idx="0"')}${scores.length?dims.slice(1).map((s,i)=>button('board',s,'','',`aria-pressed="false" data-idx="${i+1}"`)).join(''):''}</div>
-    <h1>${title} Leaderboard</h1>
-    <div class="introboard"><p class="lead">${scores.length?'Comparing model pass rates across the full set and the three reasoning abilities.':'Model scores will appear here when benchmark runs are available.'}</p>
-    <div class="stats">${stats.map(([s,v])=>`<div><small>${s}</small>${esc(v)}</div>`).join('')}</div></div>
-    ${scores.length?`<label class="model">Model<select id="model"><option value="">All models</option>${scores.map(([m])=>`<option>${esc(m)}</option>`).join('')}</select><small>Highlight a model across charts and rankings</small></label>
-    <div class="plot"><header><b>Benchmark</b><span></span></header><div class="bars"></div></div>`:''}
-    <div id="record">${scoreContent()}</div>`;
-  if(scores.length){
-    let metric=0;
-    function plot(){
-      const chosen=$('#model').value;
-      $$('.ranking-tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',metric===i));
-      $('.plot header span').textContent='Pass rate · '+dims[metric]+' (%)';
-      $('.bars').innerHTML=[...scores].sort((a,b)=>b[metric+2]-a[metric+2]).map(r=>{
-        const val=+r[metric+2];
-        return `<button class="measure" data-model="${esc(r[0])}" aria-pressed="${r[0]===chosen}"><span>${esc(r[0])}</span><span><span style="width:${val}%"></span></span><b>${val}%</b></button>`;
-      }).join('');
-      $$('.measure').forEach(b=>b.onclick=()=>{$('#model').value=chosen===b.dataset.model?'':b.dataset.model;plot()});
-      $$('#record tbody tr').forEach(tr=>tr.classList.toggle('marked',tr.firstChild.textContent===chosen));
-    }
-    $$('.ranking-tabs button').forEach((b,i)=>b.onclick=()=>{metric=i;plot()});
-    $('#model').onchange=plot;plot();
-  }
 }
 function waves(t){
   return `<svg viewBox="0 0 495 110" preserveAspectRatio="none" aria-hidden="true">${t.wave.map((y,i)=>`<rect rx="1.4" x="${i*4}" y="${55-y/2}" width="2.8" height="${y}"/>`).join('')}</svg>`;
@@ -201,9 +174,20 @@ function waves(t){
 function bookmark(t){
   return ib('save',saved.has(t.id)?'取消收藏':'收藏任务','bookmark',`data-id="${t.id}" aria-pressed="${saved.has(t.id)}"`);
 }
+function coverArt(t,eager){
+  const photo=!ale||window.COVERS[t.id];
+  return photo?`<img class="frame__img" src="thumbs/${t.id}.webp" alt="" draggable="false" decoding="async" width="680" height="340" loading="${eager?'eager':'lazy'}">`:`<div class="wavepic hue${items.indexOf(t)%4}">${waves(t)}</div>`;
+}
+function reelTile(t){
+  return `<a class="reel-tile" href="${galleryURL(t)}" data-action="open" data-id="${t.id}" data-case="${t.id}" tabindex="-1" draggable="false" aria-label="打开任务 · ${esc(t.title)}">
+    <div class="cover">${coverArt(t,true)}</div>
+    ${notes[t.id]?'<span class="reviewflag">待复核</span>':''}
+    <span class="duration">${icon(typeIcon(t))}${badge(t)}</span>
+    <span class="reel-title">${esc(t.title)}</span>
+  </a>`;
+}
 function card(t,index){
-  const photo=!ale||window.COVERS[t.id],sub=ale?t.ability[0]:t.mode;
-  const art=photo?`<img class="frame__img" src="thumbs/${t.id}.webp" alt="" width="680" height="340" loading="${index<(innerWidth>970?6:3)?'eager':'lazy'}">`:`<div class="wavepic hue${items.indexOf(t)%4}">${waves(t)}</div>`;
+  const sub=ale?t.ability[0]:t.mode,art=coverArt(t,index<(innerWidth>970?6:3));
   return `<article class="card" data-case="${t.id}">
     <a href="${galleryURL(t)}" data-action="open" data-id="${t.id}" aria-label="打开任务 · ${esc(t.title)}">
     <div class="cover">${art}${notes[t.id]?'<span class="reviewflag">待复核</span>':''}<span class="badge">${icon(typeIcon(t))}${badge(t)}</span>${seen.has(t.id)?'<span class="seen">'+icon('circle-check')+'已查看</span>':''}</div>
@@ -457,24 +441,14 @@ function showPanel(title,html,cls=''){
   const qr=$('.community img',panel);
   if(qr)qr.onload=()=>{if(qr.naturalWidth>1||SITE.wechatReady){qr.alt='微信交流群二维码';$('.community p',panel).textContent='微信扫码，讨论题目和评测方法。'}};
 }
-function aboutContent(){
-  const counts=values=>values.map(s=>'<span>'+esc(s)+' · '+items.filter(t=>t.mode===s).length+'</span>').join('');
-  return `<h3>${name}’s Last Exam</h3>
-  <p>${ale?'从磨豆声判断剩余豆量，或从连续击球声还原双打回合。这组题目考察听觉细节、密集事件追踪和逆向推断。':'从赛车画面估计瞬时速度，或从两只乌鸦的动作中找出发声者。这组题目考察微感知、超容量和超解码三种视觉能力。'}</p>
-  <div class="facts">${counts(modes)}</div>
-  <h3>怎样审题</h3><p>每次抽取 9 题，点击重新抽取即可换一组。先对照模型收到的材料和原始问题尝试作答，再查看参考答案、核验记录与评分条件。${ale?'封面取自场景核验帧或录音波形，只以题目内的文件作为输入。探索题的真实结果可以复核，但给定线索未必能唯一确定答案。':'保留模型收到的原文。部分题目有多个允许的答案，参考解展示其中一种。'}</p>
-  <p>收藏和查看进度保存在当前浏览器。${SITE.privateReview?'评审期间，Issue 和 PR 均前往私有展示仓库，只有获得访问权限的成员可以参与。':''}</p>
-  <h3>数据来源</h3><p>题目与核验数据取自 ${short} 的 ${link(repo+'/tree/'+rev,rev.slice(0,7))} 版本。${ale?'':'缩略图来自 '+link('https://vision-last-exam.github.io/tasks/','VLE 项目页')+'。'}素材权利归原作者，许可信息见各题来源记录。</p>
-  <div class="inline">${link(repo,'GitHub 项目')}${link(target,'反馈仓库')}${button('contribute','参与出题','git-pull-request','link')}</div>`;
-}
 function scoreboard(){showPanel('模型评测结果',scoreContent(),'wide')}
 function scoreContent(){
   const has=Object.values(RESULTS).filter(rows=>rows.length).length;
   const board=scores.length?`<p>在 122 道任务上使用 High 推理强度，禁用网络搜索。表内数值为通过率，超时按未通过计。</p>
     <div class="tablebox"><table><thead><tr><th>模型</th><th>总计</th><th>微感知</th><th>超容量</th><th>超解码</th></tr></thead><tbody>
     ${scores.map(([model,,...values])=>`<tr><th>${esc(model)}</th>${values.map(s=>'<td>'+esc(s)+'%</td>').join('')}</tr>`).join('')}
-    </tbody></table></div><small>Claude-Opus-5-6 的 122 题中有 80 题超时。榜单记录的是项目汇总结果。</small>
-    <div class="inline">${link(repo+'/blob/'+rev+'/README_zh.md','结果出处')}${link('https://vision-last-exam.github.io/leaderboard/','项目排行榜')}</div>`:`<div class="pending">${icon('clock-3')}<div><b>暂无模型评测结果</b>${threeChecks()}</div></div>${link(repo+'/tree/'+rev,'查看项目记录')}`;
+    </tbody></table></div><small>Claude-Opus-5-6 的 122 题中有 80 题超时。表格仅展示项目汇总结果。</small>
+    <div class="inline">${link(repo+'/blob/'+rev+'/README_zh.md','结果出处')}</div>`:`<div class="pending">${icon('clock-3')}<div><b>暂无模型评测结果</b>${threeChecks()}</div></div>${link(repo+'/tree/'+rev,'查看项目记录')}`;
   return board+`<h3>逐题记录</h3><p>${has?'已有 '+has+' 道任务的评测记录。':'TODO · 待项目提供逐题的模型输出与判分记录。'}</p>`;
 }
 function suggestion(mode){
