@@ -10,7 +10,7 @@
 <title>Last Exam · Task library</title>
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="benchmark.css">
+<link rel="stylesheet" href="benchmark.css?v=contribute">
 <script src="config.js"></script>
 <script src="cases.js"></script>
 <script src="task-text.js"></script>
@@ -22,7 +22,7 @@
 <script defer src="vendor/motion.js"></script>
 <script defer src="drawings.js"></script>
 <script defer src="reels.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=contribute"></script>
 </head>
 <body data-view="benchmark">
 <div class="sheet">
@@ -33,11 +33,11 @@
     <nav id="menu" aria-label="Main navigation">
       <a href="#benchmark" data-en="Benchmark" data-zh="项目首页">Benchmark</a>
       <a href="#tasks" data-en="Tasks" data-zh="任务题库">Tasks</a>
-      <a href="#contribute" data-en="Contribute" data-zh="参与出题">Contribute</a>
+      <a href="#contribute" data-en="Contribute now" data-zh="立即参与">Contribute now</a>
       <span aria-hidden="true"></span>
     </nav>
-    <button class="icon" data-action="theme" aria-label="Change theme"></button>
     <a id="repo" target="_blank" rel="noopener noreferrer"><span data-en="View on" data-zh="查看">View on</span>GitHub</a>
+    <button class="icon" data-action="theme" aria-label="Change theme"></button>
     <label class="language"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/></svg><select id="language" aria-label="Language / 语言"><option lang="en" value="en">English</option><option lang="zh-CN" value="zh">中文</option></select><span data-glyph="chevron-down"></span></label>
   </div>
 </header>
@@ -50,6 +50,7 @@
       <div class="actions">
         <a class="btn btn--primary" href="#tasks" data-en="Browse all tasks" data-zh="浏览全部任务">Browse all tasks</a>
         <a class="btn" id="upstream" target="_blank" rel="noopener noreferrer" data-glyph="github">GitHub</a>
+        <a class="btn btn--primary" href="#contribute" data-glyph="hand-heart"><span data-en="Contribute now" data-zh="立即参与">Contribute now</span></a>
       </div>
     </section>
     <section id="showcase" aria-labelledby="showcase-title">

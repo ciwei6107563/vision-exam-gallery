@@ -199,6 +199,22 @@ function route(){
   document.title=title+' · '+$('#menu [aria-current]').textContent;
   window.scrollTo({top:0,behavior:'instant'});
 }
+function groupInfo(){
+  return `<p>${L('Join other contributors on WeChat to discuss task ideas, data collection and grading.','加入微信交流群，和其他出题人讨论选题、素材采集和评分方法。')}</p>
+    <span class="group-status">${icon('clock-3')}${L('QR code','入群二维码')} · <span lang="en">Coming soon</span></span>
+    <img class="group-code" hidden src="wechat.png" alt="${L('Scan in WeChat to join the group','微信扫码加入交流群')}">`;
+}
+function initGroup(root){
+  const qr=$('.group-code',root);
+  if(!qr)return;
+  const reveal=()=>{
+    if(qr.naturalWidth<=1||qr.naturalHeight<=1)return;
+    $('.group-status',root).hidden=true;
+    qr.hidden=false;
+  };
+  if(qr.complete)reveal();
+  else qr.onload=reveal;
+}
 function initContribution(){
   const sample=items.find(t=>t.id===example);
   const specs=ale?[
@@ -217,14 +233,29 @@ function initContribution(){
    [L('A precise question','问题明确'),L("Specify what to observe and what to infer. Define the output format, units, order and tolerances.",'限定观察对象和判断范围，说明提交格式、单位、先后顺序和允许误差。')],
    [L('Checkable grading','判分可复核'),L("Preserve annotations and verifiable evidence. Test the grader with both correct and incorrect answers.",'保留原始标注与可核验证据。用参考答案和错误答案分别验证评分脚本。')]
   ];
-  $('#contribute').innerHTML=`<h1>${L("Contribute a task","提交新任务")}</h1>
-    <p class="lead">${L('Share a real-world '+(ale?'listening':'vision')+' problem with its input files, reference answer and grader.','分享一道真实场景中的'+(ale?'听觉':'视觉')+'问题，附上输入文件、参考答案与评分器。')}</p>
-    ${prButton()}
+  $('#contribute').innerHTML=`<h1>${L("How to contribute","参与方式")}</h1>
+    <div class="ways">
+      <section>
+        <h2>${icon('circle-dot')}${L('Share feedback','通过网页提 Issue')}</h2>
+        <p>${L('Open a <a href="#tasks">task</a> and select “Suggest a fix” or “Suggest a task”. Review the prefilled issue on GitHub before submitting.','打开<a href="#tasks">题目详情</a>，选择“修改建议”或“新题建议”。网页会自动填入题号和链接，你在 GitHub 补充说明后提交。')}</p>
+        ${link(target+'/issues/new',L('Open a GitHub issue','直接新建 Issue'))}
+      </section>
+      <section>
+        <h2>${icon('git-pull-request')}${L('Submit a new task','通过 PR 提交新任务')}</h2>
+        <p>${L('Have a task ready? Open a pull request (PR) directly with the input files, prompt, reference answer and grader.','准备好题目后，可直接发起 Pull Request（PR），附上输入文件、题面、参考答案和评分器。')}</p>
+        <div class="inline">${link(pullRequestURL(),L('Open a PR','发起 PR'))}${button('contribute',L('Task guide','出题指南'),'book-open','link')}</div>
+      </section>
+      <section>
+        <h2>${icon('messages-square')}${L('WeChat group','加入微信交流群')}</h2>
+        ${groupInfo()}
+      </section>
+    </div>
     <h2>${L("What makes a good task","好题目应具备什么条件")}</h2><div class="rubric">
     <article><header>${L("Example task","示例任务")} · <a class="link" data-action="example" data-id="${example}" href="${galleryURL(sample)}">${esc(titleOf(sample))}</a></header>
     ${specs.map(([s,v],i)=>`<div>${!i?'<h3>'+(ale?L('Comparing coffee grinder loads','根据研磨声判断豆量差异'):L('A hidden die in a covered tray','判断骰盅里的最终点数'))+'</h3>':''}<b>${s}</b><p>${v}</p>${i!==2?'<span><i>'+['a','b','','c'][i]+'</i></span>':''}</div>`).join('')}</article>
     <div>${rules.map(([head,text],i)=>`<section><i>${'abc'[i]}</i><h3>${head}</h3><p>${text}</p></section>`).join('')}</div></div>
-    <h2>${L("Task files","任务文件")}</h2><div class="inline"><a class="btn" href="example.zip" download="${example}.zip">${icon('download')}${L("Download example","下载完整示例")}</a>${button('contribute',L("Instructions and WeChat group",'查看构造说明和微信群'),'files','link')}</div>`;
+    <h2>${L("Task files","任务文件")}</h2><div class="inline"><a class="btn" href="example.zip" download="${example}.zip">${icon('download')}${L("Download example","下载完整示例")}</a>${button('contribute',L("Build and validate a task",'查看构造与验证说明'),'files','link')}</div>`;
+  initGroup($('#contribute'));
 }
 function waves(t){
   return `<svg viewBox="0 0 495 110" preserveAspectRatio="none" aria-hidden="true">${t.wave.map((y,i)=>`<rect rx="1.4" x="${i*4}" y="${55-y/2}" width="2.8" height="${y}"/>`).join('')}</svg>`;
@@ -496,8 +527,7 @@ function showPanel(title,html,cls=''){
   panel.className=cls;
   panel.innerHTML=`<header class="dialoghead"><h2 id="panel-title">${esc(title)}</h2>${ib('close',L("Close",'关闭'),'x')}</header><div class="panelbody">${html}</div>`;
   if(!panel.open)panel.showModal();$('.panelbody',panel).scrollTop=0;
-  const qr=$('.community img',panel);
-  if(qr)qr.onload=()=>{if(qr.naturalWidth>1||SITE.wechatReady){qr.alt=L("WeChat group QR code",'微信交流群二维码');$('.community p',panel).textContent=L("Scan in WeChat to discuss tasks and evaluation methods.",'微信扫码，讨论题目和评测方法。')}};
+  initGroup(panel);
 }
 function scoreboard(){showPanel(L("Model results",'模型评测结果'),scoreContent(),'wide')}
 function scoreContent(){
@@ -528,9 +558,13 @@ function suggestion(mode){
     <small>${L("Open ","前往 ")}${esc(target.replace('https://github.com/',''))}${SITE.privateReview?L(" (private)",'（私有）'):''}${L('. Review and submit on GitHub.','，由你在 GitHub 确认提交。')}</small>
     <div class="inline end">${button('close',L("Cancel",'取消'),'','btn btn--secondary')}${link(url,L("Continue to GitHub",'前往 GitHub 填写'),'btn btn--primary')}</div>`);
 }
+function pullRequestURL(task){
+  const ref=task?.id;
+  const pr=new URLSearchParams({expand:'1',title:'['+short+'][新增任务] '+(ref?'源自 '+ref:'完整任务包'),body:english?'## New task\n\n'+(ref?'Inspired by '+ref+'\n'+sourceURL(task)+'\n':'')+'\n## Sources and permissions\n\n## Evidence and local tests\n':'## 新任务说明\n\n'+(ref?'参考任务 '+ref+'\n'+sourceURL(task)+'\n':'')+'\n## 材料来源与授权\n\n## 核验依据与本地测试结果\n'});
+  return target+'/compare?'+pr;
+}
 function contribute(){
   const branch=target+'/upload/main/tasks',ref=current?.id;
-  const pr=new URLSearchParams({expand:'1',title:'['+short+'][新增任务] '+(ref?'源自 '+ref:'完整任务包'),body:english?'## New task\n\n'+(ref?'Inspired by '+ref+'\n'+sourceURL(current)+'\n':'')+'\n## Sources and permissions\n\n## Evidence and local tests\n':'## 新任务说明\n\n'+(ref?'参考任务 '+ref+'\n'+sourceURL(current)+'\n':'')+'\n## 材料来源与授权\n\n## 核验依据与本地测试结果\n'});
   const tree=english?[
     'tasks/<domain>-<task>-<id>/','├── instruction.md         Prompt and output format','├── task.toml              Harbor settings and sources',...(ale?['├── metadata.json          Time windows, hashes and evidence']:[]),'├── environment/','│   ├── Dockerfile         Runtime','│   └── assets/            Model inputs','├── solution/solve.sh      Reference answer generator','└── tests/','    ├── gt.json            Ground truth and scoring parameters','    ├── evaluate.py        Grader',...(ale?['    ├── evidence/          Verification frames']:[]),'    └── test.sh            Test entry point'
   ].join('\n'):['tasks/<领域>-<任务>-<编号>/','├── instruction.md         模型看到的问题与提交格式','├── task.toml              Harbor 配置和来源信息',...(ale?['├── metadata.json          时间窗、哈希、证据索引']:[]),'├── environment/','│   ├── Dockerfile         运行环境','│   └── assets/            模型输入文件','├── solution/solve.sh      生成参考答案','└── tests/','    ├── gt.json            标准标注与判分参数','    ├── evaluate.py        评分器',...(ale?['    ├── evidence/          核验帧']:[]),'    └── test.sh            评分入口'].join('\n');
@@ -544,8 +578,8 @@ function contribute(){
     <li>${L("Run the reference solution with Harbor and Docker. Check that incorrect answers fail and record the commands and output.","在已配置 Harbor 和 Docker 的环境中验证参考解，确认错误答案不能通过。记录命令和输出。")}</li></ol>
     ${code('harbor run -p tasks/<'+L('task-id','任务 ID')+'> -a oracle -n 1')}
     <h3>${L("Submit to GitHub","提交到 GitHub")}</h3><p>${L("Upload the extracted task folder to tasks/ on a new branch, or use an existing branch. Open a pull request with the sources, verification method and test results.","将解压后的题目文件夹上传到 tasks/，选择新分支，随后创建 Pull Request。已有分支可直接发起 PR。请在正文列出来源、核验方式和测试结果。")}</p>
-    <div class="inline">${link(branch,L("Upload folder",'上传文件夹'),'btn btn--secondary')}${link(target+'/compare?'+pr,L("Open pull request",'发起 PR'),'btn btn--primary')}</div>
-    <div class="community"><img src="wechat.png" alt="${SITE.wechatReady?L("WeChat group QR code",'微信交流群二维码'):L("WeChat QR code placeholder",'微信群二维码预留空白')}"><div><h3>${L("WeChat group","微信交流群")}</h3><p>${SITE.wechatReady?L("Scan in WeChat to discuss tasks and evaluation methods.",'微信扫码，讨论题目和评测方法。'):L("The QR code is pending. You can open a GitHub issue in the meantime.",'二维码待补充，可先通过 Issue 讨论。')}</p></div></div>`,'wide');
+    <div class="inline">${link(branch,L("Upload folder",'上传文件夹'),'btn btn--secondary')}${link(pullRequestURL(current),L("Open pull request",'发起 PR'),'btn btn--primary')}</div>
+    <div class="community"><div><h3>${L("WeChat group","微信交流群")}</h3>${groupInfo()}</div></div>`,'wide');
 }
 async function copyAnswer(){
   const v=JSON.stringify(current.answer,null,2),btn=$('[data-action=copy]');
