@@ -11,6 +11,7 @@
 <title>Last Exam · 任务题库</title>
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="benchmark.css">
 <script src="config.js"></script>
 <script src="cases.js"></script>
 <script src="covers.js"></script>
@@ -19,45 +20,73 @@
 <script src="vendor/markdown.js"></script>
 <script src="vendor/purify.js"></script>
 <script defer src="vendor/motion.js"></script>
+<script defer src="drawings.js"></script>
 <script defer src="app.js"></script>
 </head>
-<body>
-<!-- Software · compact centred header, sky, pill actions. The live gallery occupies the first screen. -->
-<header class="nav"><div class="wrap navrow">
-  <a class="skip" href="#cases">跳到任务</a>
-  <a class="brand" href="./index.html" id="brand"></a>
-  <nav aria-label="主导航">
-    <a href="./index.html" aria-current="page" data-glyph="grid-2x2">任务题库</a>
-    <button data-action="scores" data-glyph="chart-no-axes-column">评测结果</button>
-    <button data-action="about" data-glyph="book-open">项目介绍</button>
-  </nav>
-  <div class="tools">
+<body data-view="benchmark">
+<div class="sheet">
+<header class="mast">
+  <a class="skip" href="#tasks">跳到任务</a>
+  <div class="wrap headrow">
+    <a href="#benchmark" id="brand" lang="en"></a>
+    <nav id="menu" aria-label="主导航" lang="en">
+      <a href="#benchmark" title="基准介绍">Benchmark</a>
+      <a href="#leaderboard" title="评测结果">Leaderboard</a>
+      <a href="#guidelines" title="审题指南">Guidelines</a>
+      <a href="#contribute" title="参与出题">Contribute</a>
+      <a href="#tasks" title="任务题库">Tasks</a>
+      <span aria-hidden="true"></span>
+    </nav>
     <button class="icon" data-action="theme" aria-label="切换深浅模式"></button>
-    <a id="repo" class="icon" title="查看 GitHub 项目" aria-label="查看 GitHub 项目" data-glyph="github" target="_blank" rel="noopener noreferrer"></a>
-    <button class="btn btn--primary" data-action="contribute" data-glyph="git-pull-request">提交任务</button>
+    <a id="repo" target="_blank" rel="noopener noreferrer"><span>View on </span>GitHub</a>
   </div>
-</div></header>
-<main>
-  <div class="intro">
-    <div class="art" aria-hidden="true"></div>
-    <div class="wrap">
+</header>
+<main class="wrap">
+  <div id="benchmark" lang="en">
+    <section class="hero">
+      <div class="haze" aria-hidden="true"><span></span></div>
       <h1></h1>
+      <p id="subtitle"></p>
       <p id="summary"></p>
-    </div>
+      <div class="actions">
+        <a class="btn btn--primary" href="#leaderboard">See the leaderboard</a>
+        <a class="btn" href="#guidelines" data-glyph="file-text">Guidelines</a>
+        <a class="btn" id="upstream" target="_blank" rel="noopener noreferrer" data-glyph="github">GitHub</a>
+        <a class="btn" href="#tasks" data-glyph="grid-2x2">Tasks</a>
+      </div>
+    </section>
+    <section class="demonstration" aria-label="Featured tasks">
+      <div id="rail"></div>
+      <div id="subject"></div>
+    </section>
   </div>
-  <div class="wrap" id="cases">
-    <div class="bar">
-      <div id="filters"></div>
-      <label class="search"><span data-glyph="search"></span><input type="search" placeholder="搜索题目或任务 ID" id="q" aria-label="搜索题目或任务 ID" autocomplete="off"><kbd>/</kbd></label>
-      <button class="mix" data-action="shuffle" data-glyph="shuffle" title="随机重排当前题库">换一组</button>
+  <section class="view" id="leaderboard" lang="en" hidden></section>
+  <section class="view" id="guidelines" hidden></section>
+  <section class="view" id="contribute" hidden></section>
+  <section id="tasks">
+    <header class="library"><h1>Tasks</h1><p class="lead" id="taskintro"></p></header>
+    <div class="bank">
+      <aside class="library" id="categories" aria-label="按领域筛选"></aside>
+      <div class="selection">
+        <div class="library overview" id="overview"></div>
+        <div class="shelf"><h2>Tasks</h2><a href="#tasks" class="link" data-glyph="grid-2x2">浏览全部任务</a></div>
+        <div class="library bar">
+          <div id="filters"></div>
+          <label class="search"><span data-glyph="search"></span><input type="search" placeholder="搜索题目或任务 ID" id="q" aria-label="搜索题目或任务 ID" autocomplete="off"><kbd>/</kbd></label>
+        </div>
+        <div id="active"></div>
+        <div id="grid" class="grid"></div>
+        <div id="redraw"><button class="btn btn--primary" data-action="shuffle" data-glyph="shuffle">重新抽取</button></div>
+        <div id="live" role="status" class="sr"></div>
+      </div>
     </div>
-    <div id="active"></div>
-    <div id="grid" class="grid"></div>
-    <div id="paging"></div>
-    <div id="live" role="status" class="sr"></div>
-  </div>
+  </section>
 </main>
-<footer><div class="wrap"><span id="version"></span><button data-action="about" data-glyph="info">数据来源与使用说明</button></div></footer>
+<footer class="colophon"><div class="wrap">
+  <div><a href="#benchmark" id="footbrand"></a><p>Layout inspired by <a href="https://ple-bench.com/" target="_blank" rel="noopener noreferrer">PLE</a></p></div>
+  <div id="version"></div>
+</div></footer>
+</div>
 <dialog id="detail" aria-labelledby="task-name"></dialog>
 <dialog id="panel" aria-labelledby="panel-title"></dialog>
 <dialog id="preview" aria-label="查看大图"></dialog>

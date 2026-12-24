@@ -13,7 +13,9 @@ def check(root, offline):
     thumbs=parse(site/'covers.js')
     audio=data['kind']=='audio'
     count=frames=0
-    for p in ['index.html','style.css','motion.css','app.js','wechat.png','config.js','results.js','vendor/markdown.js','vendor/purify.js','vendor/motion.js','vendor/icons.js','vendor/google-sans-flex-latin.woff2']:
+    if not audio:
+        assert (site/'vle-icon.png').stat().st_size, 'Vision project logo'
+    for p in ['index.html','style.css','benchmark.css','drawings.js','motion.css','app.js','wechat.png','config.js','results.js','vendor/markdown.js','vendor/purify.js','vendor/motion.js','vendor/icons.js','vendor/google-sans-flex-latin.woff2']:
         assert (site/p).stat().st_size,p
     for t in data['items']:
         id=t['id']

@@ -22,8 +22,8 @@ const persistent={
 };
 const saved=new Set(persistent.get('saved',[])),seen=new Set(persistent.get('seen',[]));
 const control={domain:'',mode:'',ability:'',progress:''};
-let order=items.slice(),filtered=[],page=1,current=null,tab=0,asset=0,attempts=new Map(),opener=null;
-const size=9, pages=()=>Math.max(1,Math.ceil(filtered.length/size));
+let filtered=[],current=null,tab=0,asset=0,attempts=new Map(),opener=null;
+const size=9;
 const progress=['未查看','已查看','已收藏'];
 const notes=SITE.reviewNotes||{};
 if(Object.keys(notes).length)progress.push('待复核');
@@ -38,43 +38,162 @@ const local=ale||location.protocol==='file:'||['localhost','127.0.0.1'].includes
 const mediaURL=(t,p)=>local?filePath(t,p):remotePath(t,p);
 const sourceURL=(t,p='')=>repo+(p?'/blob/':'/tree/')+rev+'/tasks/'+t.id+(p?'/'+p:'');
 const galleryURL=(t)=>'#task='+encodeURIComponent(t.id);
-const brand=ale?'<path d="M3 14v8m6-14v20m6-25v30m6-22v14m6-19v24m6-16v8" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" fill="none"/>':'<path d="M2 18Q18-6 34 18Q18 42 2 18Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="18" cy="18" r="7" fill="currentColor"/><circle cx="21" cy="15" r="2.4" fill="white"/>';
-const logo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">${brand}</svg>`;
-function ornaments(){
-  let parts='';
-  for(let i=0;i<37;i++){
-    const f=i/36;
-    if(ale){
-      const a=110*Math.sin(.5+f*3.4),b=Math.sin(f*3.8-.9);
-      parts+=`<path d="M-15 ${60+f*82} C 43 ${108+a*1.3},70 ${100-a*1.6},135 ${100-67*b} S 232 ${134+70*b},299 ${103+20*Math.sin(f*5)} S 373 ${87-15*b},467 102"/>`;
-    }else{
-      parts+=`<ellipse cx="${23+f*155}" cy="97" rx="${90+f*64}" ry="${64+f*20}" transform="rotate(${-35+f*61} ${23+f*155} 97)"/>`;
-    }
-  }
-  return `<svg viewBox="0 0 470 204" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".95">${parts}</svg>`;
+const title=name+'’s Last Exam';
+const audioBrand='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="13"/><path d="M1 16H8L11 11L14 22L18 8L21 19L24 16H31"/></svg>';
+const logo=ale?audioBrand:'<img src="vle-icon.png" width="32" height="32" alt="">';
+const scenes=(ale?[
+ ['keyboard','Keyboard acoustics','Which four-letter word was typed on this keyboard?','comm-keyboard-text-002'],
+ ['racket','Event counting','How many times did the player wearing the camera hit the shuttlecock?','sport-badminton-contact-001'],
+ ['table','Collision dynamics','Does the cue ball keep moving after impact?','sport-billiards-motion-001']
+]:[
+ ['piano','Silent performance','Which keys are played in the silent piano video?','music-piano-silent-001'],
+ ['keyboard','Audiovisual timing','How far out of sync are the keystrokes and the sound?','art-av-desync-001'],
+ ['table','Motion prediction','Where will the balls go after each snooker shot?','sport-snooker-multicushion-001'],
+ ['racket','String tension','Can you rank seven rackets by string tension?','sport-badminton-tension-001']
+]).filter(s=>items.some(t=>t.id===s[3]));
+const countBy=d=>items.filter(t=>!d||t.domain===d).length;
+let view='benchmark',scene=0,drawn=[],pool=[];
+function feature(i){
+  scene=i;
+  const [fig,label,question,id]=scenes[scene],t=items.find(t=>t.id===id);
+  $$('#rail button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  $('#subject').innerHTML=`<a data-action="example" data-id="${id}" class="plate" href="${galleryURL(t)}" aria-label="${label}">${examDrawing(fig)}</a>
+    <div class="question"><a href="${galleryURL(t)}" data-id="${id}" data-action="example">${question}</a>
+    <a class="caption" href="${galleryURL(t)}" data-action="example" data-id="${id}">${label} · View task</a></div>`;
 }
 function theme(dark){
   document.documentElement.dataset.theme=dark?'dark':'light';
-  $('[data-action=theme]').innerHTML=icon(dark?'sun':'moon');
   $('[data-action=theme]').title=dark?'切换到浅色':'切换到深色';
+  $('[data-action=theme]').setAttribute('aria-pressed',dark);
 }
-function init(){
-  document.title=name+'’s Last Exam · '+cn+'推理题库';
-  const fav=document.createElement('link');fav.rel='icon';fav.href='data:image/svg+xml,'+encodeURIComponent(logo.replaceAll('currentColor','#155ee9'));document.head.append(fav);
-  $('#brand').innerHTML=logo+'<b>'+short+'</b>'+(SITE.privateReview?'<span>'+icon('lock-keyhole')+'内部评审</span>':'');
-  $('#repo').href=repo;
+function moveLens(a=$('#menu [aria-current]')){
+  if(!a)return;
+  const lens=$('#menu span');
+  lens.style.cssText=`width:${a.offsetWidth}px;height:${a.offsetHeight}px;transform:translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+}
+function setup(){
+  document.title=title+' · '+cn+'推理题库';
+  const fav=document.createElement('link');fav.rel='icon';fav.href=ale?'data:image/svg+xml,'+encodeURIComponent(audioBrand.replaceAll('currentColor','#0b57d0')):'vle-icon.png';document.head.append(fav);
+  $('#brand').innerHTML=logo+'<span>'+name+'’s <br>Last Exam</span>';
+  $('#footbrand').innerHTML=logo+title;
+  $('#repo').href=target;$('#upstream').href=repo;
+  $('#repo').title=SITE.privateReview?'私有评审仓库':'GitHub 项目';
   $$('[data-glyph]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.glyph)));
   theme(persistent.get('dark',false));
-  $('.art').innerHTML=ornaments().repeat(2);
-  $('h1').innerHTML='<span>'+name+'’s</span> Last Exam';
-  $('#summary').innerHTML=cn+'推理题库<i></i>'+items.length+' 道任务<i></i>'+domains.length+' 个领域';
-  $('#version').innerHTML=short+' · '+link(repo+'/tree/'+rev,rev.slice(0,7));
+  $('.hero h1').textContent=title;
+  $('#subtitle').textContent=ale?'Testing AI agents on real-world sound.':'Testing AI agents on real-world visual reasoning.';
+  $('#summary').textContent=items.length+' tasks across '+domains.length+' domains, '+(ale?'from individual keystrokes to overlapping sounds in motion.':'from split-second cues to complex sequences of motion.');
+  $('#taskintro').textContent=items.length+' tasks across '+domains.length+' domains. Review nine at a time, then draw a fresh set from the same selection.';
+  $('#version').innerHTML=[['Project',short],['Tasks',items.length],['Domains',domains.length],['Revision',link(repo+'/tree/'+rev,rev.slice(0,7))],['Status',SITE.privateReview?'Private review':'Public']].map(([s,v])=>`<div><small>${s}</small>${v}</div>`).join('');
+  $('#rail').innerHTML=scenes.map(([,label],i)=>button('scene',label,'','',`data-index="${i}"`)).join('');
+  feature(0);
+  $('#categories').innerHTML=['',...domains].map(d=>button('domain',`<span>${esc(d||'全部领域')}</span><span>${countBy(d)}</span>`,'','',`data-domain="${esc(d)}"`)).join('');
+  $$('#menu a').forEach(a=>{
+    a.onpointerenter=a.onfocus=()=>moveLens(a);
+    a.onclick=e=>{if(a.hash===location.hash){e.preventDefault();route()}};
+  });
+  $('#menu').onpointerleave=$('#menu').onfocusout=()=>moveLens();
+  document.fonts.ready.then(()=>moveLens());
+  window.addEventListener('resize',()=>moveLens());
+  if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
+    const hero=$('.hero'),haze=$('.haze');
+    hero.onpointermove=e=>{
+      const b=hero.getBoundingClientRect();
+      haze.style.setProperty('--mx',(e.clientX-b.left)/b.width*100+'%');
+      haze.style.setProperty('--my',(e.clientY-b.top)/b.height*100+'%');
+      haze.classList.add('active');
+    };
+    hero.onpointerleave=()=>haze.classList.remove('active');
+  }
   $('#filters').innerHTML=[['domain','全部领域','layers-3',domains],['mode','全部模态',ale?'audio-lines':'monitor-play',modes],['ability','全部能力','focus',abilities],['progress','浏览进度','bookmark',progress]].map(([key,label,g,values])=>
     `<label class="filter">${icon(g)}<span>${label}</span>${icon('chevron-down')}<select aria-label="${label}" id="${key}"><option value="">${label}</option>${values.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>`).join('');
-  $$('#filters select').forEach(el=>el.onchange=()=>{control[el.id]=el.value;page=1;render()});
-  q.oninput=()=>{page=1;render()};
-  render();
-  syncHash();
+  $$('#filters select').forEach(el=>el.onchange=()=>{control[el.id]=el.value;render(true)});
+  q.oninput=()=>render(true);
+  initPages();render(true);syncHash();
+}
+function overview(){
+  const d=control.domain, group=items.filter(t=>!d||d===t.domain),first=group[0];
+  const fig=scenes.find(s=>group.some(t=>t.id===s[3]));
+  const t=fig?group.find(t=>t.id===fig[3]):first;
+  const thumb=fig?examDrawing(fig[0],true):(!ale||COVERS[t.id]?`<img alt="" src="thumbs/${t.id}.webp">`:waves(t));
+  $('#overview').innerHTML=`<div><h2>${esc(d||'All tasks')}</h2>
+    <p>${group.length} 道任务，涵盖${esc(unique(group.map(t=>t.mode)).join('、'))}。</p>
+    <p>点开缩略图，先看原题和模型收到的材料，试答后可核对参考答案、判分依据和评测记录。</p>
+    <a data-action="example" data-id="${t.id}" href="${galleryURL(t)}" class="link">示例 · ${esc(t.title)}${icon('arrow-up-right')}</a></div>
+    <a data-action="example" data-id="${t.id}" href="${galleryURL(t)}" class="mini" aria-label="示例 · ${esc(t.title)}">${thumb}</a>`;
+  $$('#categories button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.domain===d));
+}
+function route(){
+  const key=location.hash.slice(1);
+  view=['tasks','guidelines','leaderboard','contribute'].includes(key)?key:'benchmark';
+  document.body.dataset.view=view;
+  for(const el of $$('#benchmark,.view,#tasks'))el.hidden=el.id!==view&&!(view==='benchmark'&&el.id==='tasks');
+  $$('#menu a').forEach(a=>{
+    if(a.hash==='#'+view){
+      a.setAttribute('aria-current','page');
+      $('#menu').scrollLeft=a.offsetLeft-$('#menu').clientWidth/2+a.offsetWidth/2;
+    }else a.removeAttribute('aria-current');
+  });
+  moveLens();
+  if(view==='tasks')overview();
+  if(view==='benchmark'&&(q.value||Object.values(control).some(Boolean)))reset();
+  document.title=title+' · '+$('#menu [aria-current]').textContent;
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function initPages(){
+  const sample=items.find(t=>t.id===example);
+  const specs=ale?[
+    ['Starting files','Two eight-second recordings of the same coffee grinder.'],
+    ['The work','Identify which recording begins with more whole beans in the hopper.'],
+    ['Deliverables','A JSON answer identifying the first or second recording.'],
+    ['Grading','Compare the chosen segment to the recorded starting load.']
+  ]:[
+    ['Starting files','A video of a covered dice tray with synchronized sound.'],
+    ['The work','Infer which face of the die is on top after the final shake.'],
+    ['Deliverables','A JSON object with a single integer from 1 through 6.'],
+    ['Grading','Check the predicted value against the verified final face.']
+  ];
+  const rules=[
+   ['Complete inputs','提供授权明确的原始材料，记录采样率、帧率或时间窗，确保模型能直接使用。'],
+   ['A precise question','限定观察对象和判断范围，说明提交格式、单位、先后顺序和允许误差。'],
+   ['Checkable grading','保留原始标注与可核验证据。用参考答案和错误答案分别验证评分脚本。']
+  ];
+  $('#contribute').innerHTML=`<h1>Contribute a task</h1>
+    <p class="lead">Share a real-world ${ale?'listening':'vision'} problem with its input files, reference answer and grader.</p>
+    ${button('contribute','受到启发提交新任务的PR','git-pull-request','btn btn--primary')}
+    <h2>What makes a good task</h2><div class="rubric">
+    <article><header>Example task · <a class="link" data-action="example" data-id="${example}" href="${galleryURL(sample)}">${esc(sample.title)}</a></header>
+    ${specs.map(([s,v],i)=>`<div>${!i?'<h3>'+(ale?'Comparing coffee grinder loads':'A hidden die in a covered tray')+'</h3>':''}<b>${s}</b><p>${v}</p>${i!==2?'<span><i>'+['a','b','','c'][i]+'</i></span>':''}</div>`).join('')}</article>
+    <div>${rules.map(([head,text],i)=>`<section><i>${'abc'[i]}</i><h3>${head}</h3><p>${text}</p></section>`).join('')}</div></div>
+    <h2>Task files</h2><div class="inline"><a class="btn" href="example.zip" download="${example}.zip">${icon('download')}下载完整示例</a>${button('contribute','查看构造说明和微信群','files','link')}</div>`;
+  $('#guidelines').innerHTML=`<h1>Review guidelines</h1><p class="lead">Explore the model inputs, check the grading evidence and suggest improvements to the benchmark.</p>
+    <div class="manual"><div><a href="#tasks" class="btn btn--primary">Browse tasks</a></div>
+    <div>${aboutContent()}</div></div>`;
+  const dims=['Overall','微感知','超容量','超解码'];
+  const stats=[['Tasks',items.length+' in '+domains.length+' domains'],['Models',scores.length||'Pending'],['Reasoning',scores[0]?.[1]||'Pending'],['Per-task runs',Object.values(RESULTS).filter(r=>r.length).length||'Pending']];
+  $('#leaderboard').innerHTML=`<div class="ranking-tabs">${button('board','Entire set <small>'+items.length+' tasks</small>','','','aria-pressed="true" data-idx="0"')}${scores.length?dims.slice(1).map((s,i)=>button('board',s,'','',`aria-pressed="false" data-idx="${i+1}"`)).join(''):''}</div>
+    <h1>${title} Leaderboard</h1>
+    <div class="introboard"><p class="lead">${scores.length?'Comparing model pass rates across the full set and the three reasoning abilities.':'Model scores will appear here when benchmark runs are available.'}</p>
+    <div class="stats">${stats.map(([s,v])=>`<div><small>${s}</small>${esc(v)}</div>`).join('')}</div></div>
+    ${scores.length?`<label class="model">Model<select id="model"><option value="">All models</option>${scores.map(([m])=>`<option>${esc(m)}</option>`).join('')}</select><small>Highlight a model across charts and rankings</small></label>
+    <div class="plot"><header><b>Benchmark</b><span></span></header><div class="bars"></div></div>`:''}
+    <div id="record">${scoreContent()}</div>`;
+  if(scores.length){
+    let metric=0;
+    function plot(){
+      const chosen=$('#model').value;
+      $$('.ranking-tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',metric===i));
+      $('.plot header span').textContent='Pass rate · '+dims[metric]+' (%)';
+      $('.bars').innerHTML=[...scores].sort((a,b)=>b[metric+2]-a[metric+2]).map(r=>{
+        const val=+r[metric+2];
+        return `<button class="measure" data-model="${esc(r[0])}" aria-pressed="${r[0]===chosen}"><span>${esc(r[0])}</span><span><span style="width:${val}%"></span></span><b>${val}%</b></button>`;
+      }).join('');
+      $$('.measure').forEach(b=>b.onclick=()=>{$('#model').value=chosen===b.dataset.model?'':b.dataset.model;plot()});
+      $$('#record tbody tr').forEach(tr=>tr.classList.toggle('marked',tr.firstChild.textContent===chosen));
+    }
+    $$('.ranking-tabs button').forEach((b,i)=>b.onclick=()=>{metric=i;plot()});
+    $('#model').onchange=plot;plot();
+  }
 }
 function waves(t){
   return `<svg viewBox="0 0 495 110" preserveAspectRatio="none" aria-hidden="true">${t.wave.map((y,i)=>`<rect rx="1.4" x="${i*4}" y="${55-y/2}" width="2.8" height="${y}"/>`).join('')}</svg>`;
@@ -99,24 +218,52 @@ function match(t){
   if(p===progress[0]&&seen.has(t.id)||p===progress[1]&&!seen.has(t.id)||p===progress[2]&&!saved.has(t.id))return false;
   return !q.value.trim()||[t.id,t.title,t.domain,t.mode,...t.ability,t.prompt].join(' ').toLowerCase().includes(q.value.trim().toLowerCase());
 }
-function render(){
-  filtered=order.filter(match);page=Math.max(1,Math.min(pages(),page));
+function shuffled(tasks){
+  const list=tasks.slice();
+  for(let i=list.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [list[i],list[j]]=[list[j],list[i]];
+  }
+  return list;
+}
+// Exhaust each selection before starting another round. At a boundary,
+// prefer cases outside the last draw and never duplicate one within a draw.
+function sample(n,held=[]){
+  const next=pool.splice(0,n);
+  if(next.length<n){
+    const rest=shuffled(filtered.filter(t=>!next.includes(t)&&!held.includes(t)));
+    rest.sort((a,b)=>Number(drawn.includes(a))-Number(drawn.includes(b)));
+    next.push(...rest.splice(0,n-next.length));
+    pool=rest;
+  }
+  return next;
+}
+function render(restart=false,again=false){
+  filtered=items.filter(match);
+  const n=Math.min(size,filtered.length);
+  if(restart){drawn=[];pool=shuffled(filtered)}
+  else {
+    drawn=drawn.filter(t=>filtered.includes(t));
+    pool=pool.filter(t=>filtered.includes(t)&&!drawn.includes(t));
+  }
+  if(again||!drawn.length)drawn=sample(n);
+  else if(drawn.length<n)drawn=drawn.concat(sample(n-drawn.length,drawn));
   for(const el of $$('#filters select')){
     el.value=control[el.id];el.parentNode.classList.toggle('selected',!!el.value);
     $('span',el.parentNode).textContent=el.selectedOptions[0].textContent;
   }
-  grid.innerHTML=filtered.slice((page-1)*size,page*size).map(card).join('');
+  if(view==='tasks'&&(restart||!$('#overview').children.length))overview();
+  grid.innerHTML=drawn.map(card).join('');
   const active=Object.values(control).some(Boolean)||q.value.trim();
   $('#active').innerHTML=active?'找到 '+filtered.length+' 道任务'+button('reset','清除筛选','rotate-ccw','link'):'';
-  if(!filtered.length)grid.innerHTML=`<div class="empty">${icon('search')}<h2>没有匹配的任务</h2>${button('reset','查看全部任务','','btn btn--secondary')}</div>`;
-  $('#live').textContent='共 '+filtered.length+' 道任务，第 '+page+' 页，共 '+pages()+' 页';
-  $('#paging').innerHTML=pages()>1?
-    button('previous','上一页','chevron-left','btn btn--secondary',page===1?'disabled':'')+
-    `<label class="pagenum">第 ${page} / ${pages()} 页 ${icon('chevron-down')}<select id="jump" aria-label="跳转页码">${Array.from({length:pages()},(_,i)=>`<option value="${i+1}" ${page===i+1?'selected':''}>第 ${i+1} 页</option>`).join('')}</select></label>`+
-    button('next','下一页'+icon('chevron-right'),'','btn btn--primary',page===pages()?'disabled':''):'';
-  if($('#jump'))$('#jump').onchange=e=>go(+e.target.value);
+  if(!filtered.length)grid.innerHTML='<div class="empty">'+icon('search')+'<h2>没有匹配的任务</h2></div>';
+  $('#live').textContent='共 '+filtered.length+' 道任务，本组 '+n+' 道。'+drawn.map(t=>t.title).join('、');
+  $('#redraw').hidden=n===0;
+  if(again){
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)grid.animate([{opacity:.4},{opacity:1}],{duration:230});
+    if(grid.getBoundingClientRect().top<0)grid.scrollIntoView({block:'start',behavior:'instant'});
+  }
 }
-function go(n){page=n;render();window.scrollTo({top:0,behavior:'instant'})}
 function save(id){
   if(saved.has(id))saved.delete(id);else saved.add(id);
   persistent.set('saved',[...saved]);
@@ -270,34 +417,37 @@ function openTask(t){
   stopMedia();
   if(!modal.open)opener=document.activeElement;
   current=t;tab=0;asset=0;
-  const ix=filtered.indexOf(t);
-  if(ix>=0)page=Math.floor(ix/size)+1;
   seen.add(t.id);persistent.set('seen',[...seen]);
   modal.innerHTML=`<header class="dialoghead"><div><h2 id="task-name">${esc(t.title)}</h2><small>${t.id}</small></div><div class="inline">${bookmark(t)}${ib('close','关闭题目','x')}</div></header>
     <div class="split"><div id="player"></div><div class="reader">
       <div class="tabs">${['题目','答案与依据','评测结果'].map((v,i)=>button('tab',v,'','',`data-index="${i}"`)).join('')}</div>
       <div id="reading" tabindex="0"></div></div></div>
     <footer class="dialogfoot"><div class="inline feedback">
-     ${button('edit','修改建议','pencil-line','btn btn--secondary')}${button('new','新题建议','lightbulb','btn btn--secondary')}${button('contribute','提交 PR','git-pull-request','btn btn--primary')}
-    </div><div class="inline">${ib('prevTask','上一题','chevron-left',ix<=0?'disabled':'')}<span>${ix+1} / ${filtered.length}</span>${ib('nextTask','下一题','chevron-right',ix<0||ix===filtered.length-1?'disabled':'')}</div></footer>`;
+     ${button('edit','修改建议','pencil-line','btn btn--primary')}${button('new','新题建议','lightbulb','btn btn--primary')}
+    </div>${button('contribute','受到启发提交新任务的PR','git-pull-request','btn btn--primary')}</footer>`;
   if(!modal.open)modal.showModal();
   drawPlayer(t);drawTab();$('.split').scrollTop=0;
 }
 function setHash(h){const url=new URL(location.href);url.hash=h;history.replaceState(null,'',url.href)}
 function syncHash(){
   const task=items.find(t=>galleryURL(t)===location.hash);
-  if(task){if(!filtered.includes(task)){reset()}openTask(task)}
-  else if(modal.open)modal.close();
+  if(task){
+    if(!$('#menu [aria-current]'))route();
+    openTask(task);
+  }else{
+    if(modal.open)modal.close();
+    route();
+  }
 }
-function reset(){Object.keys(control).forEach(k=>control[k]='');q.value='';order=items.slice();page=1;render()}
+function reset(){Object.keys(control).forEach(k=>control[k]='');q.value='';render(true)}
 modal.addEventListener('close',()=>{
   const old=current;
   if(!old)return;
-  stopMedia();current=null;modal.innerHTML='';if(location.hash.startsWith('#task='))setHash('');
+  stopMedia();current=null;modal.innerHTML='';
+  if(location.hash.startsWith('#task='))setHash('#'+view);
   render();
-  const back=$(`[data-id="${old.id}"][data-action=open]`);
-  if(back)back.focus({preventScroll:back.dataset.id===opener?.dataset.id});
-  else q.focus({preventScroll:true});
+  const back=opener?.isConnected?opener:$('.card[data-case="'+old.id+'"] a');
+  (back||$('#menu [aria-current]'))?.focus({preventScroll:true});
 });
 function showPanel(title,html,cls=''){
   stopMedia();
@@ -307,24 +457,25 @@ function showPanel(title,html,cls=''){
   const qr=$('.community img',panel);
   if(qr)qr.onload=()=>{if(qr.naturalWidth>1||SITE.wechatReady){qr.alt='微信交流群二维码';$('.community p',panel).textContent='微信扫码，讨论题目和评测方法。'}};
 }
-function about(){
+function aboutContent(){
   const counts=values=>values.map(s=>'<span>'+esc(s)+' · '+items.filter(t=>t.mode===s).length+'</span>').join('');
-  showPanel('项目介绍',`<h3>${name}’s Last Exam</h3>
+  return `<h3>${name}’s Last Exam</h3>
   <p>${ale?'从磨豆声判断剩余豆量，或从连续击球声还原双打回合。这组题目考察听觉细节、密集事件追踪和逆向推断。':'从赛车画面估计瞬时速度，或从两只乌鸦的动作中找出发声者。这组题目考察微感知、超容量和超解码三种视觉能力。'}</p>
   <div class="facts">${counts(modes)}</div>
-  <h3>怎样审题</h3><p>每页 9 题。先对照模型收到的材料和原始问题尝试作答，再查看参考答案、核验记录与评分条件。${ale?'封面取自场景核验帧或录音波形，只以题目内的文件作为输入。探索题的真实结果可以复核，但给定线索未必能唯一确定答案。':'保留模型收到的原文。部分题目有多个允许的答案，参考解展示其中一种。'}</p>
+  <h3>怎样审题</h3><p>每次抽取 9 题，点击重新抽取即可换一组。先对照模型收到的材料和原始问题尝试作答，再查看参考答案、核验记录与评分条件。${ale?'封面取自场景核验帧或录音波形，只以题目内的文件作为输入。探索题的真实结果可以复核，但给定线索未必能唯一确定答案。':'保留模型收到的原文。部分题目有多个允许的答案，参考解展示其中一种。'}</p>
   <p>收藏和查看进度保存在当前浏览器。${SITE.privateReview?'评审期间，Issue 和 PR 均前往私有展示仓库，只有获得访问权限的成员可以参与。':''}</p>
   <h3>数据来源</h3><p>题目与核验数据取自 ${short} 的 ${link(repo+'/tree/'+rev,rev.slice(0,7))} 版本。${ale?'':'缩略图来自 '+link('https://vision-last-exam.github.io/tasks/','VLE 项目页')+'。'}素材权利归原作者，许可信息见各题来源记录。</p>
-  <div class="inline">${link(repo,'GitHub 项目')}${link(target,'反馈仓库')}${button('contribute','参与出题','git-pull-request','link')}</div>`);
+  <div class="inline">${link(repo,'GitHub 项目')}${link(target,'反馈仓库')}${button('contribute','参与出题','git-pull-request','link')}</div>`;
 }
-function scoreboard(){
+function scoreboard(){showPanel('模型评测结果',scoreContent(),'wide')}
+function scoreContent(){
   const has=Object.values(RESULTS).filter(rows=>rows.length).length;
   const board=scores.length?`<p>在 122 道任务上使用 High 推理强度，禁用网络搜索。表内数值为通过率，超时按未通过计。</p>
     <div class="tablebox"><table><thead><tr><th>模型</th><th>总计</th><th>微感知</th><th>超容量</th><th>超解码</th></tr></thead><tbody>
     ${scores.map(([model,,...values])=>`<tr><th>${esc(model)}</th>${values.map(s=>'<td>'+esc(s)+'%</td>').join('')}</tr>`).join('')}
     </tbody></table></div><small>Claude-Opus-5-6 的 122 题中有 80 题超时。榜单记录的是项目汇总结果。</small>
     <div class="inline">${link(repo+'/blob/'+rev+'/README_zh.md','结果出处')}${link('https://vision-last-exam.github.io/leaderboard/','项目排行榜')}</div>`:`<div class="pending">${icon('clock-3')}<div><b>暂无模型评测结果</b>${threeChecks()}</div></div>${link(repo+'/tree/'+rev,'查看项目记录')}`;
-  showPanel('模型评测结果',board+`<h3>逐题记录</h3><p>${has?'已有 '+has+' 道任务的评测记录。':'TODO · 待项目提供逐题的模型输出与判分记录。'}</p>`,'wide');
+  return board+`<h3>逐题记录</h3><p>${has?'已有 '+has+' 道任务的评测记录。':'TODO · 待项目提供逐题的模型输出与判分记录。'}</p>`;
 }
 function suggestion(mode){
   const t=current,edit=mode==='edit',what=edit?'修改建议':'新题建议';
@@ -369,27 +520,20 @@ async function copyAnswer(){
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-action]');if(!el)return;
   const a=el.dataset.action;
-  if(a==='open'&&(e.ctrlKey||e.metaKey||e.shiftKey))return;
+  if((a==='open'||a==='example')&&(e.ctrlKey||e.metaKey||e.shiftKey))return;
   e.preventDefault();
   switch(a){
     case 'theme':{const dark=document.documentElement.dataset.theme!=='dark';theme(dark);persistent.set('dark',dark);break}
     case 'reset': reset();break;
-    case 'open': setHash(el.getAttribute('href'));syncHash();break;
+    case 'example':case 'open': setHash(el.getAttribute('href'));syncHash();break;
     case 'close': el.closest('dialog').close();break;
     case 'save': save(el.dataset.id);break;
     case 'scores':scoreboard();break;
-    case 'about':about();break;
+    case 'scene':feature(+el.dataset.index);break;
+    case 'domain':control.domain=el.dataset.domain;render(true);break;
     case 'contribute':contribute();break;
     case 'new':case 'edit':suggestion(a);break;
-    case 'previous':case 'next':go(page+(a==='next'?1:-1));break;
-    case 'shuffle':{
-      const shown=new Set(filtered.slice((page-1)*size,page*size));
-      for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
-      order.sort((x,y)=>Number(shown.has(x))-Number(shown.has(y)));go(1);break
-    }
-    case 'prevTask':case 'nextTask':{
-      const t=filtered[filtered.indexOf(current)+(a==='nextTask'?1:-1)];if(t){setHash(galleryURL(t));openTask(t)}break
-    }
+    case 'shuffle':render(false,true);break;
     case 'prevAsset':case 'nextAsset':asset+=a==='nextAsset'?1:-1;drawPlayer(current);break;
     case 'tab':case 'answer':tab=a==='answer'?1:+el.dataset.index;drawTab();if(matchMedia('(max-width:810px)').matches)$('.reader').scrollIntoView({block:'start'});break;
     case 'copy':copyAnswer();break;
@@ -405,13 +549,12 @@ for(const d of [modal,panel,preview]){
 }
 document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT|VIDEO|AUDIO/.test(e.target.tagName)||panel.open||preview.open)return;
-  if(!modal.open&&e.key==='/'){e.preventDefault();q.focus();return}
-  if(['ArrowLeft','ArrowRight'].includes(e.key)){
-    const next=e.key==='ArrowRight';
-    const b=$('[data-action='+(modal.open?(next?'nextTask':'prevTask'):(next?'next':'previous'))+']');
-    if(b&&!b.disabled){e.preventDefault();b.click()}
+  if(!modal.open&&e.key==='/'){
+    e.preventDefault();
+    if(view!=='tasks'){setHash('#tasks');route()}
+    q.focus();
   }
 });
 window.addEventListener('hashchange',syncHash);
-init();
+setup();
 })();
