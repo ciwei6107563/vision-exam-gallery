@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="pill" data-ground="sky" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Last Exam 任务题库，可核对模型输入、原题、答案依据与评测记录。">
+<title>Last Exam · 任务题库</title>
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="cases.js"></script>
+<script src="covers.js"></script>
+<script src="results.js"></script>
+<script src="vendor/icons.js"></script>
+<script src="vendor/markdown.js"></script>
+<script src="vendor/purify.js"></script>
+<script defer src="vendor/motion.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<!-- Software · compact centred header, sky, pill actions. The live gallery occupies the first screen. -->
+<header class="nav"><div class="wrap navrow">
+  <a class="skip" href="#cases">跳到任务</a>
+  <a class="brand" href="./index.html" id="brand"></a>
+  <nav aria-label="主导航">
+    <a href="./index.html" aria-current="page" data-glyph="grid-2x2">任务题库</a>
+    <button data-action="scores" data-glyph="chart-no-axes-column">评测结果</button>
+    <button data-action="about" data-glyph="book-open">项目介绍</button>
+  </nav>
+  <div class="tools">
+    <button class="icon" data-action="theme" aria-label="切换深浅模式"></button>
+    <a id="repo" class="icon" title="查看 GitHub 项目" aria-label="查看 GitHub 项目" data-glyph="github" target="_blank" rel="noopener noreferrer"></a>
+    <button class="btn btn--primary" data-action="contribute" data-glyph="git-pull-request">提交任务</button>
+  </div>
+</div></header>
+<main>
+  <div class="intro">
+    <div class="art" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1></h1>
+      <p id="summary"></p>
+    </div>
+  </div>
+  <div class="wrap" id="cases">
+    <div class="bar">
+      <div id="filters"></div>
+      <label class="search"><span data-glyph="search"></span><input type="search" placeholder="搜索题目或任务 ID" id="q" aria-label="搜索题目或任务 ID" autocomplete="off"><kbd>/</kbd></label>
+      <button class="mix" data-action="shuffle" data-glyph="shuffle" title="随机重排当前题库">换一组</button>
+    </div>
+    <div id="active"></div>
+    <div id="grid" class="grid"></div>
+    <div id="paging"></div>
+    <div id="live" role="status" class="sr"></div>
+  </div>
+</main>
+<footer><div class="wrap"><span id="version"></span><button data-action="about" data-glyph="info">数据来源与使用说明</button></div></footer>
+<dialog id="detail" aria-labelledby="task-name"></dialog>
+<dialog id="panel" aria-labelledby="panel-title"></dialog>
+<dialog id="preview" aria-label="查看大图"></dialog>
+<noscript>请开启 JavaScript 来浏览题库。</noscript>
+</body></html>
